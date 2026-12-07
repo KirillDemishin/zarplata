@@ -1,11 +1,12 @@
-const OFFICIAL_SALARY = 31500.00;
+const DEFAULT_SALARY = 30976.69;
 const TAX_RATE = 0.13;
-const MONTHLY_TAX = Number((OFFICIAL_SALARY * TAX_RATE).toFixed(2));
-const BIWEEKLY_TAX = Number((MONTHLY_TAX / 2).toFixed(2));
 
 let entries = JSON.parse(localStorage.getItem('zarplata_entries') || localStorage.getItem('entries') || '[]');
 let parts = JSON.parse(localStorage.getItem('zarplata_parts') || localStorage.getItem('parts') || '[]');
 let settings = JSON.parse(localStorage.getItem('zarplata_settings') || '{"bonus":40,"taxEnabled":true,"advances":{}}');
+if (typeof settings.salary !== 'number' || isNaN(settings.salary)) {
+  settings.salary = DEFAULT_SALARY;
+}
 
 let currentShiftType = 'day';
 let periodMode = '2weeks';
@@ -36,6 +37,9 @@ function getPeriodRange() {
   const y = refDate.getFullYear();
   const m = refDate.getMonth();
   const lastDay = new Date(y, m + 1, 0).getDate();
+  const currentSalary = Number(settings.salary) || 0;
+  const monthlyTax = Number((currentSalary * TAX_RATE).toFixed(2));
+  const biweeklyTax = Number((monthlyTax / 2).toFixed(2));
 
   if (periodMode === 'month') {
     const start = y + '-' + String(m + 1).padStart(2, '0') + '-01';
@@ -45,7 +49,7 @@ function getPeriodRange() {
       label: MONTHS_FULL[m] + ' ' + y,
       start: start,
       end: end,
-      taxAmount: MONTHLY_TAX
+      taxAmount: monthlyTax
     };
   } else {
     const isFirstHalf = refDate.getDate() <= 15;
@@ -58,7 +62,7 @@ function getPeriodRange() {
       label: startDay + ' – ' + endDay + ' ' + MONTHS_SHORT[m] + ' ' + y,
       start: start,
       end: end,
-      taxAmount: BIWEEKLY_TAX
+      taxAmount: biweeklyTax
     };
   }
 }
@@ -104,7 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // Если в эту же смену (дата + день/ночь) уже добавляли эту деталь по той же цене — объединяем
     const existingItem = entries.find(e =>
       e.date === date &&
       (e.shiftType || 'day') === currentShiftType &&
@@ -181,8 +184,16 @@ document.addEventListener('DOMContentLoaded', () => {
     renderStats();
   });
 
+  document.getElementById('salary-input').value = settings.salary;
   document.getElementById('bonus-rate').value = settings.bonus;
   document.getElementById('toggle-tax').checked = settings.taxEnabled;
+
+  document.getElementById('salary-input').addEventListener('input', e => {
+    const val = parseFloat(e.target.value);
+    settings.salary = isNaN(val) ? 0 : val;
+    saveAll();
+    renderStats();
+  });
 
   document.getElementById('bonus-rate').addEventListener('input', e => {
     settings.bonus = parseFloat(e.target.value) || 0;
@@ -240,7 +251,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = JSON.parse(ev.target.result);
         if (data.entries) entries = data.entries;
         if (data.parts) parts = data.parts;
-        if (data.settings) settings = data.settings;
+        if (data.settings) {
+          settings = data.settings;
+          if (typeof settings.salary !== 'number') settings.salary = DEFAULT_SALARY;
+          document.getElementById('salary-input').value = settings.salary;
+        }
         refreshAllViews();
         alert('База успешно восстановлена!');
       } catch (err) {
@@ -262,7 +277,6 @@ function updateDatalist() {
   });
 }
 
-// Редактирование количества годных и брака для конкретной записи
 function editEntryItem(itemId) {
   const item = entries.find(e => e.id === itemId);
   if (!item) return;
@@ -294,13 +308,11 @@ function editEntryItem(itemId) {
   refreshAllViews();
 }
 
-// Удаление одной позиции
 function deleteSingleEntry(itemId) {
   entries = entries.filter(e => e.id !== itemId);
   refreshAllViews();
 }
 
-// Удаление всей смены целиком (всех деталей за эту дату и тип смены)
 function deleteWholeShift(date, shiftType) {
   const label = shiftType === 'night' ? 'Ночную' : 'Дневную';
   if (!confirm('Удалить ' + label.toLowerCase() + ' смену за ' + date + ' целиком?')) return;
@@ -308,7 +320,6 @@ function deleteWholeShift(date, shiftType) {
   refreshAllViews();
 }
 
-// Группировка массива записей по сменам (дата + день/ночь)
 function groupEntriesByShift(itemsList) {
   const map = new Map();
   itemsList.forEach(item => {
@@ -329,7 +340,6 @@ function groupEntriesByShift(itemsList) {
   return Array.from(map.values());
 }
 
-// Отрисовка карточки одной смены с вложенными деталями
 function buildShiftCard(group, showDateInTitle) {
   const card = document.createElement('div');
   card.className = 'shift-group';
@@ -547,7 +557,6 @@ function renderStats() {
   document.getElementById('stat-final').textContent = formatMoney(finalSum);
   document.getElementById('stat-remainder').textContent = formatMoney(remainder);
 
-  // Сводка по видам деталей
   const summaryMap = {};
   filtered.forEach(e => {
     const key = e.name.trim();
@@ -598,7 +607,6 @@ function renderStats() {
     });
   }
 
-  // Сгруппированные смены за период (с редактированием и удалением)
   const histList = document.getElementById('period-history-list');
   histList.innerHTML = '';
 
@@ -617,6 +625,7 @@ function renderStats() {
 
 function exportPrettyExcel() {
   const range = getPeriodRange();
+  const currentSalary = Number(settings.salary) || 0;
   const filtered = entries
     .filter(e => e.date >= range.start && e.date <= range.end)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -668,7 +677,7 @@ function exportPrettyExcel() {
   addRow(['', '', '', '', '', '', ''], false);
   addRow(['', '', 'Итого сдельная база:', '', '', '', baseSum.toFixed(2).replace('.', ',')], false, 'tot');
   addRow(['', '', 'Премия (' + settings.bonus + '%):', '', '', '', bonusSum.toFixed(2).replace('.', ',')], false, 'tot');
-  addRow(['', '', 'Налог 13% от оклада (' + OFFICIAL_SALARY + ' ₽):', '', '', '', '-' + taxDeduction.toFixed(2).replace('.', ',')], false, 'tot');
+  addRow(['', '', 'Налог 13% от оклада (' + currentSalary.toFixed(2) + ' ₽):', '', '', '', '-' + taxDeduction.toFixed(2).replace('.', ',')], false, 'tot');
   addRow(['', '', 'К ВЫПЛАТЕ НА РУКИ:', '', '', '', finalSum.toFixed(2).replace('.', ',')], false, 'fin');
 
   doc.body.appendChild(table);

@@ -70,10 +70,12 @@ input:focus { border-color: var(--primary); }
 .stat-box strong { font-size: 16px; }
 .text-danger { color: var(--danger); }
 
-.settings-inline { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
-.checkbox-label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.bonus-input-wrap { display: flex; align-items: center; gap: 6px; }
-.bonus-input-wrap input { width: 58px; padding: 5px; text-align: center; }
+.settings-box {
+  padding-top: 10px; margin-bottom: 12px; border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border); padding-bottom: 10px;
+}
+.checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-top: 2px; }
+.checkbox-label input { width: 17px; height: 17px; accent-color: var(--primary); }
 
 .remainder-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f1115; border-radius: 8px; font-size: 15px; }
 .remainder-row strong { color: var(--success); font-size: 17px; }
@@ -85,7 +87,6 @@ input:focus { border-color: var(--primary); }
 
 .list { display: flex; flex-direction: column; gap: 10px; }
 
-/* Карточка сгруппированной смены */
 .shift-group { background: #0f1115; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
 .shift-group-header {
   display: flex; justify-content: space-between; align-items: center;
