@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zarplata-app-v2.1';
+const CACHE_NAME = 'zarplata-app-v3';
 const ASSETS = [
   './',
   './index.html',
