@@ -1,157 +1,179 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Учет зарплаты — Производство</title>
-    <meta name="theme-color" content="#0f1115">
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/svg+xml" href="icon.svg">
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Учет зарплаты</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Учет выработки и ЗП</h1>
+  <div class="app-container">
+    <header class="header">
+      <h1>Учет зарплаты</h1>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="shift">Смена</button>
+        <button type="button" class="tab-btn" data-tab="stats">Статистика</button>
+        <button type="button" class="tab-btn" data-tab="parts">Детали</button>
+      </div>
+    </header>
 
-        <!-- Блок 1: Период, расчет ЗП, аванс -->
-        <div class="card summary-card">
-            <div class="period-tabs">
-                <button type="button" id="modeMonth" class="tab-btn active">За месяц</button>
-                <button type="button" id="modeWeek" class="tab-btn">За неделю</button>
+    <!-- ВКЛАДКА: ДОБАВЛЕНИЕ СМЕНЫ -->
+    <main id="tab-shift" class="tab-content active">
+      <div class="card">
+        <div class="row-2">
+          <div class="field">
+            <label>Дата смены</label>
+            <input type="date" id="shift-date">
+          </div>
+          <div class="field">
+            <label>Тип смены</label>
+            <div class="shift-type-toggle">
+              <button type="button" class="type-btn active" data-type="day">☀️ День</button>
+              <button type="button" class="type-btn" data-type="night">🌙 Ночь</button>
             </div>
-
-            <div class="row" id="monthPickerRow">
-                <label for="monthFilter">Месяц:</label>
-                <input type="month" id="monthFilter">
-            </div>
-
-            <div class="row" id="weekPickerRow" style="display: none;">
-                <label for="weekFilter">Неделя:</label>
-                <input type="week" id="weekFilter">
-            </div>
-
-            <div class="row">
-                <label for="bonusPercent">Премия (%):</label>
-                <input type="number" id="bonusPercent" value="40" min="0" step="1">
-            </div>
-
-            <div class="row">
-                <label for="advanceInput">Аванс за период (₽):</label>
-                <input type="number" id="advanceInput" value="0" min="0" step="100">
-            </div>
-
-            <div class="row checkbox-row">
-                <input type="checkbox" id="taxToggle" checked>
-                <label for="taxToggle">Вычесть подоходный налог (13%)</label>
-            </div>
-
-            <div class="stats">
-                <p>
-                    <span class="stat-label">Отработано смен</span>
-                    <span class="stat-value"><strong id="totalDays">0</strong> дн. (в ср. <strong id="avgShift">0</strong> ₽/смена)</span>
-                </p>
-                <p>
-                    <span class="stat-label">Сделано деталей</span>
-                    <span class="stat-value"><strong id="totalItems">0</strong> шт.</span>
-                </p>
-                <p>
-                    <span class="stat-label">Сдельная база</span>
-                    <span class="stat-value"><strong id="baseSalary">0.00</strong> ₽</span>
-                </p>
-                <p>
-                    <span class="stat-label">Премия</span>
-                    <span class="stat-value"><strong id="bonusAmount">0.00</strong> ₽</span>
-                </p>
-                <p id="taxRow">
-                    <span class="stat-label">Налог (13%)</span>
-                    <span class="stat-value"><strong id="taxAmount">0.00</strong> ₽</span>
-                </p>
-                <p>
-                    <span class="stat-label">Начислено на руки</span>
-                    <span class="stat-value"><strong id="netSalary">0.00</strong> ₽</span>
-                </p>
-                <div class="total-pay">
-                    <span class="stat-label">Остаток к выплате</span>
-                    <span class="stat-value"><span id="finalSalary">0.00</span> ₽</span>
-                </div>
-            </div>
+          </div>
         </div>
 
-        <!-- Блок 2: Добавление позиций за день -->
-        <div class="card">
-            <h2>Добавить позиции за день</h2>
-            <p class="hint">Цена подставляется из справочника, но её можно поменять для конкретной смены.</p>
-            <form id="shiftForm">
-                <label>Дата смены:</label>
-                <input type="date" id="shiftDate" required>
-
-                <label>Деталь:</label>
-                <select id="partSelect" required>
-                    <option value="">-- Сначала добавьте детали ниже --</option>
-                </select>
-
-                <div class="two-cols">
-                    <div>
-                        <label>Количество (шт.):</label>
-                        <input type="number" id="partQty" min="1" placeholder="150" required>
-                    </div>
-                    <div>
-                        <label>Цена за 1 шт. (₽):</label>
-                        <input type="number" id="shiftPrice" step="0.01" min="0.01" placeholder="0.00" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-primary">+ Добавить деталь в смену</button>
-            </form>
+        <div class="field">
+          <label>Деталь (активные из справочника)</label>
+          <input type="text" id="part-search" placeholder="Поиск или выбор детали..." list="parts-datalist" autocomplete="off">
+          <datalist id="parts-datalist"></datalist>
         </div>
 
-        <!-- Блок 3: Сводка по видам деталей за период -->
-        <div class="card">
-            <h2>Сводка по видам деталей</h2>
-            <ul id="partsSummaryList" class="item-list"></ul>
+        <div class="row-3">
+          <div class="field">
+            <label>Годные (шт)</label>
+            <input type="number" id="part-qty" placeholder="0" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label>Брак (шт)</label>
+            <input type="number" id="part-defect" placeholder="0" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label>Цена (₽)</label>
+            <input type="number" id="part-price" step="0.01" placeholder="0.00" inputmode="decimal">
+          </div>
         </div>
 
-        <!-- Блок 4: Список смен (сгруппирован по дням) -->
-        <div class="card">
-            <h2 id="shiftsListTitle">Смены за выбранный месяц</h2>
-            <div id="shiftsContainer"></div>
+        <button type="button" id="add-entry-btn" class="btn-primary">+ Добавить деталь в смену</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Смены за выбранную дату</h3>
+          <span id="day-total-badge" class="badge">0 ₽</span>
+        </div>
+        <div id="day-entries-list" class="list"></div>
+      </div>
+    </main>
+
+    <!-- ВКЛАДКА: СТАТИСТИКА -->
+    <main id="tab-stats" class="tab-content">
+      <div class="card">
+        <div class="period-mode-toggle">
+          <button type="button" class="mode-btn active" data-mode="2weeks">За 2 недели</button>
+          <button type="button" class="mode-btn" data-mode="month">За месяц</button>
         </div>
 
-        <!-- Блок 5: Справочник деталей с поиском -->
-        <div class="card">
-            <h2>Справочник деталей</h2>
-            <form id="partForm">
-                <input type="text" id="partName" placeholder="Название детали" required>
-                <input type="number" id="partPrice" step="0.01" min="0.01" placeholder="Цена за 1 шт. (₽)" required>
-                <button type="submit" class="btn-secondary">Добавить в справочник</button>
-            </form>
-            
-            <input type="text" id="partSearch" class="search-input" placeholder="🔍 Быстрый поиск по справочнику...">
-            <ul id="partsList" class="item-list"></ul>
+        <div class="period-navigator">
+          <button type="button" id="prev-period" class="nav-arrow">◀</button>
+          <div id="period-label" class="period-title">1 – 15 дек 2026</div>
+          <button type="button" id="next-period" class="nav-arrow">▶</button>
         </div>
 
-        <!-- Блок 6: Отчеты и резервное копирование -->
-        <div class="card">
-            <h2>Отчеты и сохранение базы</h2>
-            <button type="button" id="exportCsvBtn" class="btn-excel">📊 Скачать отчет для Excel (CSV)</button>
-            <div class="backup-row">
-                <button type="button" id="exportJsonBtn" class="btn-outline">💾 Сохранить копию</button>
-                <button type="button" id="importJsonBtn" class="btn-outline">📂 Восстановить</button>
-                <input type="file" id="importFileInput" accept=".json" style="display: none;">
-            </div>
+        <div class="shifts-counter-bar">
+          <div class="counter-pill">
+            <span>Смен: <strong id="stat-shifts-total">0</strong></span>
+            <small>(☀️ <span id="stat-shifts-day">0</span> / 🌙 <span id="stat-shifts-night">0</span>)</small>
+          </div>
+          <div class="counter-pill defect-pill">
+            <span>Брак: <strong id="stat-defect-total">0 шт</strong></span>
+          </div>
         </div>
-    </div>
 
-    <script src="app.js"></script>
-        <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
-    </script>
+        <div class="summary-grid">
+          <div class="stat-box">
+            <span class="stat-label">Сдельная база</span>
+            <strong id="stat-base">0 ₽</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Премия (<span id="bonus-percent-label">40</span>%)</span>
+            <strong id="stat-bonus">0 ₽</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Налог (13% от оклада)</span>
+            <strong id="stat-tax" class="text-danger">-0 ₽</strong>
+          </div>
+          <div class="stat-box highlight">
+            <span class="stat-label">К выплате</span>
+            <strong id="stat-final">0 ₽</strong>
+          </div>
+        </div>
+
+        <div class="settings-inline">
+          <label class="checkbox-label">
+            <input type="checkbox" id="toggle-tax" checked>
+            Вычитать налог (<span id="tax-hint">2 013.48 ₽</span>)
+          </label>
+          <div class="bonus-input-wrap">
+            <span>Премия %:</span>
+            <input type="number" id="bonus-rate" value="40" min="0" max="200">
+          </div>
+        </div>
+
+        <div class="field advance-field">
+          <label>Выданный аванс за период (₽)</label>
+          <input type="number" id="advance-input" placeholder="0" inputmode="decimal">
+        </div>
+        <div class="remainder-row">
+          <span>Остаток на руки:</span>
+          <strong id="stat-remainder">0 ₽</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Сводка по видам деталей</h3>
+        <div id="parts-summary-list" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Смены за период</h3>
+        <div id="period-history-list" class="list"></div>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" id="export-excel-btn" class="btn-secondary">📊 Скачать Excel</button>
+        <button type="button" id="backup-btn" class="btn-secondary">💾 Сохранить копию</button>
+        <label class="btn-secondary file-btn">
+          📂 Загрузить копию
+          <input type="file" id="restore-input" accept=".json" hidden>
+        </label>
+      </div>
+    </main>
+
+    <!-- ВКЛАДКА: СПРАВОЧНИК ДЕТАЛЕЙ -->
+    <main id="tab-parts" class="tab-content">
+      <div class="card">
+        <h3>Добавить / обновить деталь</h3>
+        <div class="field">
+          <input type="text" id="new-part-name" placeholder="Название детали">
+        </div>
+        <div class="row-2">
+          <input type="number" id="new-part-price" step="0.01" placeholder="Цена за шт (₽)">
+          <button type="button" id="save-part-btn" class="btn-primary">Сохранить</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Список деталей</h3>
+          <span class="item-sub">Галочка — в списке</span>
+        </div>
+        <div id="parts-catalog-list" class="list"></div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
 </body>
 </html>
