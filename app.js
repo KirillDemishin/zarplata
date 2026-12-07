@@ -1,4 +1,4 @@
-const OFFICIAL_SALARY = 30976.69;
+const OFFICIAL_SALARY = 31500;
 const TAX_RATE = 0.13;
 const MONTHLY_TAX = Number((OFFICIAL_SALARY * TAX_RATE).toFixed(2));
 const BIWEEKLY_TAX = Number((MONTHLY_TAX / 2).toFixed(2));
